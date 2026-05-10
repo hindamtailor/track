@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#07090c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>هندام · Track</title>
+
+  <!-- Fonts: Syne for headings, IBM Plex Sans Arabic for body, DM Mono for codes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- html5-qrcode -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    /* ── CSS Variables ──────────────────────────────────────────── */
+    :root {
+      --bg:         #07090c;
+      --bg1:        #0d1117;
+      --bg2:        #131b24;
+      --border:     #1c2a38;
+      --border-hi:  #2a3f57;
+      --amber:      #e8a020;
+      --amber-glow: rgba(232,160,32,0.18);
+      --amber-muted:#a06c12;
+      --green:      #22c55e;
+      --green-glow: rgba(34,197,94,0.14);
+      --red:        #f05252;
+      --red-glow:   rgba(240,82,82,0.14);
+      --text:       #e0e8f0;
+      --text-dim:   #8fa0b4;
+      --text-muted: #4a5f74;
+      --ff-display: 'Syne', sans-serif;
+      --ff-body:    'IBM Plex Sans Arabic', sans-serif;
+      --ff-mono:    'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ff-body);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle grain texture */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Glow on top-left corner */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -120px; right: -80px;
+      width: 400px; height: 400px;
+      background: radial-gradient(ellipse at center, rgba(232,160,32,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Typography ─────────────────────────────────────────────── */
+    .ff-display { font-family: var(--ff-display); }
+    .ff-mono    { font-family: var(--ff-mono); }
+
+    /* ── Layout ─────────────────────────────────────────────────── */
+    #app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ── Cards ──────────────────────────────────────────────────── */
+    .card {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .card-inner {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    /* ── Inputs ─────────────────────────────────────────────────── */
+    .inp {
+      width: 100%;
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      color: var(--text);
+      font-family: var(--ff-mono);
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      padding: 15px 18px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    .inp:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-glow);
+    }
+    .inp::placeholder { color: var(--text-muted); font-family: var(--ff-body); font-size: 0.9rem; letter-spacing: 0; }
+
+    /* ── Buttons ─────────────────────────────────────────────────── */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-family: var(--ff-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 13px;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s, filter 0.15s, opacity 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none !important; filter: none !important; }
+
+    .btn-primary {
+      background: var(--amber);
+      color: #000;
+      width: 100%;
+      font-family: var(--ff-display);
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+    }
+    .btn-primary:not(:disabled):hover { filter: brightness(1.08); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1.5px solid var(--border);
+      width: 100%;
+    }
+    .btn-ghost:hover { border-color: var(--border-hi); color: var(--text); }
+
+    .btn-icon {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      color: var(--amber);
+      padding: 15px 18px;
+      border-radius: 13px;
+      flex-shrink: 0;
+    }
+    .btn-icon:hover { border-color: var(--amber); background: var(--amber-glow); }
+
+    .btn-close {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 50%;
+      width: 38px; height: 38px;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    /* ── Divider ─────────────────────────────────────────────────── */
+    .hr { height: 1px; background: var(--border); margin: 18px 0; }
+
+    /* ── Badges ──────────────────────────────────────────────────── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .badge-amber { background: var(--amber-glow); color: var(--amber); border: 1px solid rgba(232,160,32,0.28); }
+    .badge-green { background: var(--green-glow); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+    .badge-muted { background: var(--bg2); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* ── Stage Track ─────────────────────────────────────────────── */
+    .stage-track {
+      display: flex;
+      align-items: flex-start;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .stage-track::-webkit-scrollbar { display: none; }
+
+    .stage-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      width: 56px;
+    }
+
+    .stage-dot {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      font-family: var(--ff-mono);
+      transition: all 0.3s ease;
+      position: relative; z-index: 1;
+      flex-shrink: 0;
+    }
+    .stage-dot.s-done    { background: var(--green);  color: #000; }
+    .stage-dot.s-current {
+      background: var(--amber); color: #000;
+      box-shadow: 0 0 0 5px var(--amber-glow), 0 0 20px rgba(232,160,32,0.3);
+    }
+    .stage-dot.s-future  { background: var(--bg2); border: 1.5px solid var(--border); color: var(--text-muted); }
+
+    .stage-label {
+      font-size: 10px;
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 54px;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .stage-label.l-done    { color: var(--green); }
+    .stage-label.l-current { color: var(--amber); font-weight: 600; }
+
+    .stage-line {
+      height: 2px;
+      flex: 1;
+      min-width: 16px;
+      max-width: 48px;
+      margin-top: 16px; /* aligns with center of 34px dot */
+      flex-shrink: 0;
+      border-radius: 2px;
+      transition: background 0.4s;
+    }
+    .stage-line.l-done    { background: var(--green); }
+    .stage-line.l-pending { background: var(--border); }
+
+    /* ── Info Grid ───────────────────────────────────────────────── */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .info-cell { padding: 12px 14px; border-radius: 12px; background: var(--bg2); }
+    .info-cell .label { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .info-cell .value { font-size: 0.92rem; font-weight: 500; color: var(--text); }
+    .info-cell .value.amber { color: var(--amber); }
+    .info-cell .value.muted { color: var(--text-dim); }
+
+    /* ── Animations ──────────────────────────────────────────────── */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulse-amber {
+      0%, 100% { box-shadow: 0 0 0 5px var(--amber-glow), 0 0 20px rgba(232,160,32,0.3); }
+      50%       { box-shadow: 0 0 0 10px rgba(232,160,32,0.08), 0 0 35px rgba(232,160,32,0.2); }
+    }
+
+    .slide-up { animation: slideUp 0.4s cubic-bezier(0.16,1,0.3,1) both; }
+    .fade-in  { animation: fadeIn 0.25s ease both; }
+
+    .stage-dot.s-current { animation: pulse-amber 2.5s ease-in-out infinite; }
+
+    /* ── Spinner ─────────────────────────────────────────────────── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(0,0,0,0.2);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+    }
+
+    /* ── QR Modal ────────────────────────────────────────────────── */
+    .modal-back {
+      position: fixed; inset: 0;
+      background: rgba(7,9,12,0.96);
+      z-index: 500;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    #reader { width: 100%; max-width: 380px; border-radius: 18px; overflow: hidden; }
+    #reader video { border-radius: 18px !important; }
+
+    /* html5-qrcode internal overrides */
+    #reader * { border-color: transparent !important; }
+    #reader__dashboard_section_csr button {
+      background: var(--amber) !important;
+      color: #000 !important;
+      border-radius: 10px !important;
+      border: none !important;
+      font-family: var(--ff-body) !important;
+      padding: 10px 20px !important;
+      font-weight: 600 !important;
+    }
+    #reader__dashboard_section_fsr { display: none !important; }
+    #reader__status_span { color: var(--text-dim) !important; font-size: 0.8rem !important; font-family: var(--ff-body) !important; }
+
+    /* ── Toast ───────────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 28px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-size: 0.88rem;
+      z-index: 999;
+      white-space: nowrap;
+      animation: slideUp 0.3s ease;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.t-success { border-color: rgba(34,197,94,0.4); color: var(--green); }
+    .toast.t-error   { border-color: rgba(240,82,82,0.4); color: var(--red); }
+    .toast.t-info    { border-color: var(--border-hi); color: var(--text-dim); }
+
+    /* ── Utility ─────────────────────────────────────────────────── */
+    .hidden { display: none !important; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+  </style>
+</head>
+
+<body>
+<div id="app">
+
+  <!-- ── HEADER ──────────────────────────────────────────────────── -->
+  <header style="padding: 32px 0 16px; display:flex; align-items:center; justify-content:space-between;">
+    <div>
+      <h1 class="ff-display" style="font-size:1.6rem; font-weight:800; letter-spacing:-0.02em; line-height:1.1;">
+        <span style="color:var(--amber)">هندام</span>
+      </h1>
+      <p class="ff-mono" style="font-size:0.65rem; color:var(--text-muted); letter-spacing:0.15em; margin-top:2px;">PRODUCTION TRACKER</p>
+    </div>
+    <div id="stages-pill" class="badge badge-muted hidden">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span id="stages-count">0</span> مرحلة
+    </div>
+  </header>
+
+  <!-- ── SEARCH SECTION ─────────────────────────────────────────── -->
+  <section class="slide-up" style="animation-delay:0.08s; margin-bottom:16px;">
+    <p style="font-size:0.7rem; color:var(--text-muted); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">رقم الطلب</p>
+
+    <div style="display:flex; gap:10px; margin-bottom:10px;">
+      <input
+        id="search-input"
+        type="text"
+        class="inp"
+        placeholder="أدخل رقم الطلب..."
+        dir="ltr"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="characters"
+        spellcheck="false"
+      >
+      <button class="btn btn-icon" id="scan-btn" aria-label="مسح باركود">
+        <!-- Barcode scan icon -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M3 9V5a1 1 0 011-1h4M17 4h3a1 1 0 011 1v4M21 15v4a1 1 0 01-1 1h-3M7 20H4a1 1 0 01-1-1v-4"/>
+          <line x1="7" y1="7" x2="7" y2="17"/>
+          <line x1="10.5" y1="7" x2="10.5" y2="17"/>
+          <line x1="14" y1="7" x2="14" y2="17"/>
+          <line x1="17" y1="7" x2="17" y2="17"/>
+        </svg>
+      </button>
+    </div>
+
+    <button class="btn btn-primary" id="search-btn">
+      <svg id="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span id="search-label">بحث عن الطلب</span>
+      <div id="search-spinner" class="spinner hidden" style="border-top-color:#000;"></div>
+    </button>
+  </section>
+
+  <!-- ── EMPTY STATE ─────────────────────────────────────────────── -->
+  <div id="empty-state" class="slide-up" style="animation-delay:0.18s;">
+    <div class="card" style="padding:36px 24px; text-align:center; border-style:dashed; opacity:0.55;">
+      <div style="width:64px;height:64px;background:var(--bg2);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.3">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <path d="M14 14h3v3M14 18h.01M17.5 17.5h.01M17 14v3"/>
+        </svg>
+      </div>
+      <p class="ff-display" style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">جاهز للمسح</p>
+      <p style="font-size:0.85rem; color:var(--text-muted);">أدخل رقم الطلب أو امسح الباركود<br>لمتابعة مرحلة الإنتاج</p>
+    </div>
+  </div>
+
+  <!-- ── ORDER CARD ──────────────────────────────────────────────── -->
+  <div id="order-card" class="card hidden" style="padding:20px;">
+
+    <!-- Card Header -->
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px;">
+      <div>
+        <p style="font-size:0.68rem; color:var(--text-muted); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:4px;">رقم الطلب</p>
+        <p id="disp-order-num" class="ff-mono" style="font-size:1.4rem; font-weight:500; color:var(--amber); letter-spacing:0.04em;"></p>
+      </div>
+      <span id="disp-stage-badge" class="badge badge-amber" style="margin-top:4px;"></span>
+    </div>
+
+    <!-- Customer Row -->
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px;" class="card-inner" id="customer-row">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--bg1);display:flex;align-items:center;justify-content:center;flex-shrink:0; border:1px solid var(--border);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div style="min-width:0;">
+        <p style="font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">العميل</p>
+        <p id="disp-customer" style="font-size:0.92rem; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></p>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <!-- Stage Progress Track -->
+    <div style="margin-bottom:16px;">
+      <p style="font-size:0.68rem; color:var(--text-muted); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">مسار الإنتاج</p>
+      <div class="stage-track" id="stage-track"></div>
+    </div>
+
+    <!-- Current / Next Grid -->
+    <div class="info-grid" style="margin-bottom:18px;">
+      <div class="info-cell">
+        <div class="label">المرحلة الحالية</div>
+        <div id="disp-current-stage" class="value amber">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="label">المرحلة التالية</div>
+        <div id="disp-next-stage" class="value muted">—</div>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <!-- Advance Button -->
+    <button class="btn btn-primary" id="advance-btn" disabled style="margin-bottom:10px;">
+      <span id="advance-label">تقدم للمرحلة التالية</span>
+      <div id="advance-spinner" class="spinner hidden" style="border-top-color:#000;"></div>
+    </button>
+
+    <button class="btn btn-ghost" id="clear-btn">
+      بحث عن طلب آخر
+    </button>
+
+  </div>
+
+  <!-- ── FOOTER ──────────────────────────────────────────────────── -->
+  <footer style="padding:24px 0; text-align:center;">
+    <p style="font-size:0.68rem; color:var(--text-muted); letter-spacing:0.06em;">HINDAM · هندام للخياطة الراقية</p>
+  </footer>
+
+</div><!-- /#app -->
+
+<!-- ── QR SCANNER MODAL ────────────────────────────────────────── -->
+<div id="scanner-modal" class="modal-back hidden">
+  <div style="width:100%; max-width:400px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+      <div>
+        <p class="ff-display" style="font-size:1.1rem; font-weight:700;">مسح الباركود</p>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">وجّه الكاميرا نحو الباركود أو رمز QR</p>
+      </div>
+      <button class="btn btn-close" id="close-scanner-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div style="border-radius:18px; overflow:hidden; border:1px solid var(--border); background:var(--bg1);">
+      <div id="reader" style="width:100%;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST CONTAINER ─────────────────────────────────────────── -->
+<div id="toast-root"></div>
+
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   State
+═══════════════════════════════════════════════════════════════════ */
+const S = {
+  stages        : [],   // [{Id, Title, Order}, …]
+  currentOrder  : null,
+  currentStageId: null,
+  scanner       : null,
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   DOM helpers
+═══════════════════════════════════════════════════════════════════ */
+const $  = id => document.getElementById(id);
+const el = (tag, cls, html) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+};
+
+const searchInput    = $('search-input');
+const searchBtn      = $('search-btn');
+const searchLabel    = $('search-label');
+const searchIcon     = $('search-icon');
+const searchSpinner  = $('search-spinner');
+const orderCard      = $('order-card');
+const emptyState     = $('empty-state');
+const scanBtn        = $('scan-btn');
+const scannerModal   = $('scanner-modal');
+const closeScanBtn   = $('close-scanner-btn');
+const advanceBtn     = $('advance-btn');
+const advanceLabel   = $('advance-label');
+const advanceSpinner = $('advance-spinner');
+const clearBtn       = $('clear-btn');
+const stageTrack     = $('stage-track');
+
+/* ═══════════════════════════════════════════════════════════════════
+   Init
+═══════════════════════════════════════════════════════════════════ */
+async function init() {
+  await fetchStages();
+  searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') searchOrder(); });
+  searchBtn.addEventListener('click', searchOrder);
+  scanBtn.addEventListener('click', openScanner);
+  closeScanBtn.addEventListener('click', closeScanner);
+  advanceBtn.addEventListener('click', advanceStage);
+  clearBtn.addEventListener('click', clearOrder);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Fetch Stages
+═══════════════════════════════════════════════════════════════════ */
+async function fetchStages() {
+  try {
+    const res = await fetch('/api/stages');
+    if (!res.ok) throw new Error(await res.text());
+    S.stages = await res.json();
+    $('stages-count').textContent = S.stages.length;
+    $('stages-pill').classList.remove('hidden');
+  } catch (err) {
+    toast('تعذّر تحميل المراحل — ' + err.message, 'error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Search Order
+═══════════════════════════════════════════════════════════════════ */
+async function searchOrder() {
+  const q = searchInput.value.trim();
+  if (!q) { searchInput.focus(); return; }
+
+  setSearchLoading(true);
+  try {
+    const res = await fetch('/api/orders/search?q=' + encodeURIComponent(q));
+    if (res.status === 404) { toast('الطلب غير موجود', 'error'); return; }
+    if (!res.ok) { toast('خطأ: ' + (await res.json()).error, 'error'); return; }
+    const order = await res.json();
+    renderOrder(order);
+  } catch (err) {
+    toast('خطأ في الاتصال: ' + err.message, 'error');
+  } finally {
+    setSearchLoading(false);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Render Order
+═══════════════════════════════════════════════════════════════════ */
+function renderOrder(order) {
+  S.currentOrder = order;
+
+  // Resolve linked stage — backend attaches it as _linkedStage,
+  // but we also handle inline NocoDB data formats.
+  let linked = order._linkedStage || null;
+  if (!linked) {
+    const candidates = ['Stage', 'Stages', 'stage', 'stages'];
+    for (const k of candidates) {
+      if (order[k]) {
+        linked = Array.isArray(order[k]) ? order[k][0] : order[k];
+        break;
+      }
+    }
+  }
+  S.currentStageId = linked?.Id ?? null;
+
+  const idx     = S.stages.findIndex(s => s.Id === S.currentStageId);
+  const current = S.stages[idx];
+  const next    = S.stages[idx + 1];
+
+  // Header
+  $('disp-order-num').textContent    = order.Order_Number || '—';
+  $('disp-customer').textContent     = order.Customer_Name || '—';
+  $('disp-stage-badge').textContent  = current?.Title || (S.currentStageId ? linked?.Title : 'بدون مرحلة');
+  $('disp-current-stage').textContent = current?.Title || linked?.Title || '—';
+  $('disp-next-stage').textContent   = next?.Title || (idx >= S.stages.length - 1 && idx >= 0 ? '✓ اكتمل' : '—');
+
+  // Stage track
+  renderTrack(idx);
+
+  // Advance button
+  if (idx === -1 && S.stages.length > 0) {
+    // No stage yet — set first
+    advanceBtn.disabled = false;
+    advanceLabel.textContent = 'بدء: ' + S.stages[0].Title;
+    advanceBtn.dataset.toId = S.stages[0].Id;
+  } else if (next) {
+    advanceBtn.disabled = false;
+    advanceLabel.textContent = '← ' + next.Title;
+    advanceBtn.dataset.toId = next.Id;
+  } else {
+    advanceBtn.disabled = true;
+    advanceLabel.textContent = '✓ اكتمل الطلب';
+    // Switch badge to green
+    $('disp-stage-badge').className = 'badge badge-green';
+  }
+
+  // Show card
+  emptyState.classList.add('hidden');
+  orderCard.classList.remove('hidden');
+  orderCard.classList.add('slide-up');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Render Stage Track
+═══════════════════════════════════════════════════════════════════ */
+function renderTrack(currentIdx) {
+  stageTrack.innerHTML = '';
+
+  S.stages.forEach((stage, i) => {
+    // Connector line (between nodes)
+    if (i > 0) {
+      const line = el('div', 'stage-line ' + (i <= currentIdx ? 'l-done' : 'l-pending'));
+      stageTrack.appendChild(line);
+    }
+
+    // Node
+    const node = el('div', 'stage-node');
+
+    let dotCls = 's-future', lblCls = '';
+    if (i < currentIdx)  { dotCls = 's-done';    lblCls = 'l-done'; }
+    if (i === currentIdx){ dotCls = 's-current';  lblCls = 'l-current'; }
+
+    const dot = el('div', 'stage-dot ' + dotCls,
+      i < currentIdx
+        ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`
+        : (i + 1)
+    );
+
+    const lbl = el('div', 'stage-label ' + lblCls, stage.Title);
+    lbl.title = stage.Title;
+
+    node.appendChild(dot);
+    node.appendChild(lbl);
+    stageTrack.appendChild(node);
+  });
+
+  // Scroll current node into view
+  requestAnimationFrame(() => {
+    const nodes = stageTrack.querySelectorAll('.stage-node');
+    const node  = nodes[currentIdx];
+    if (node) node.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Advance Stage
+═══════════════════════════════════════════════════════════════════ */
+async function advanceStage() {
+  const toStageId = parseInt(advanceBtn.dataset.toId, 10);
+  if (!toStageId) return;
+
+  setAdvanceLoading(true);
+  try {
+    const body = {
+      recordId   : S.currentOrder.Id,
+      fromStageId: S.currentStageId,
+      toStageId,
+    };
+    const res = await fetch('/api/orders/' + S.currentOrder.Id + '/advance-stage', {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'خطأ غير معروف');
+    }
+
+    const nextStage = S.stages.find(s => s.Id === toStageId);
+    toast('✓ تم الانتقال إلى: ' + nextStage?.Title, 'success');
+
+    // Update state and re-render
+    S.currentStageId = toStageId;
+    const updatedOrder = { ...S.currentOrder, _linkedStage: { Id: toStageId, Title: nextStage?.Title } };
+    renderOrder(updatedOrder);
+
+  } catch (err) {
+    toast('فشل التحديث: ' + err.message, 'error');
+  } finally {
+    setAdvanceLoading(false);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Clear / Reset
+═══════════════════════════════════════════════════════════════════ */
+function clearOrder() {
+  S.currentOrder    = null;
+  S.currentStageId  = null;
+  orderCard.classList.add('hidden');
+  orderCard.classList.remove('slide-up');
+  emptyState.classList.remove('hidden');
+  searchInput.value = '';
+  searchInput.focus();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   QR / Barcode Scanner
+═══════════════════════════════════════════════════════════════════ */
+function openScanner() {
+  scannerModal.classList.remove('hidden');
+
+  if (S.scanner) { S.scanner.clear(); S.scanner = null; }
+
+  S.scanner = new Html5Qrcode('reader');
+  S.scanner.start(
+    { facingMode: 'environment' },
+    { fps: 10, qrbox: { width: 260, height: 130 }, aspectRatio: 1.5 },
+    decoded => {
+      searchInput.value = decoded.trim();
+      closeScanner().then(() => {
+        setTimeout(searchOrder, 350);
+      });
+    },
+    () => {} // silent errors
+  ).catch(err => {
+    toast('تعذّر فتح الكاميرا', 'error');
+    console.error(err);
+    scannerModal.classList.add('hidden');
+  });
+}
+
+async function closeScanner() {
+  if (S.scanner) {
+    try { await S.scanner.stop(); } catch (_) {}
+    S.scanner = null;
+  }
+  scannerModal.classList.add('hidden');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Loading States
+═══════════════════════════════════════════════════════════════════ */
+function setSearchLoading(on) {
+  searchBtn.disabled = on;
+  searchIcon.classList.toggle('hidden', on);
+  searchLabel.classList.toggle('hidden', on);
+  searchSpinner.classList.toggle('hidden', !on);
+}
+
+function setAdvanceLoading(on) {
+  advanceBtn.disabled = on;
+  advanceLabel.classList.toggle('hidden', on);
+  advanceSpinner.classList.toggle('hidden', !on);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Toast Notifications
+═══════════════════════════════════════════════════════════════════ */
+let _toastTimer;
+function toast(msg, type = 'info') {
+  const root = $('toast-root');
+  root.innerHTML = '';
+  const t = el('div', `toast t-${type}`, msg);
+  root.appendChild(t);
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => { root.innerHTML = ''; }, 3800);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Boot
+═══════════════════════════════════════════════════════════════════ */
+init();
+</script>
+</body>
+</html>

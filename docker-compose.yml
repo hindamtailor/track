@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  hindam-tracker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hindam-tracker
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    environment:
+      PORT:          "3000"
+      NOCODB_URL:    "${NOCODB_URL:-https://track.hindam.cloud}"
+      NOCODB_TOKEN:  "${NOCODB_TOKEN:-nc_pat_bYjMVooNm2nmTIuVJPBac5hUVCnEXxFO1cRuD7mx}"
+      NOCODB_BASE:   "${NOCODB_BASE:-prv9tqhu5nuna9j}"
+      NODE_ENV:      "production"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout:  8s
+      retries:  3
+      start_period: 12s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
